@@ -2748,7 +2748,29 @@ def main() -> int:
             return 1
 
     if args.mode == "status":
-        run_status()
+        try:
+            status = status_text()
+        except Exception as e:
+            email(
+                "[BACKUP] FAILED - STATUS",
+                f"Mode: status\n"
+                f"Résultat: FAILED\n"
+                f"Serveur: {HOST}\n"
+                f"Date: {now_iso()}\n"
+                f"Erreur: {e}\n",
+            )
+            return 1
+
+        print(status)
+        email(
+            "[BACKUP] SUCCESS - STATUS",
+            f"Mode: status\n"
+            f"Résultat: SUCCESS\n"
+            f"Serveur: {HOST}\n"
+            f"Date: {now_iso()}\n\n"
+            f"===== STATUS =====\n"
+            f"{status}\n",
+        )
         return 0
 
     RUN_LOG_LINES.clear()
