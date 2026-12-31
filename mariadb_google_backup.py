@@ -2769,19 +2769,20 @@ def main() -> int:
                 ap.error("--force n'est disponible que pour full et binlog")
             result = run_retention(args.dry_run)
 
-        status = status_text()
+        if result == "FAILED":
+            status = status_text()
 
-        email(
-            f"[BACKUP] {result} - {args.mode.upper()}{pitr_subject_suffix(args.mode)}",
-            f"Mode: {args.mode}\n"
-            f"Résultat: {result}\n"
-            f"Serveur: {HOST}\n"
-            f"Date: {now_iso()}\n\n"
-            f"===== DÉTAILS DE CETTE EXÉCUTION =====\n"
-            f"{chr(10).join(RUN_LOG_LINES) if RUN_LOG_LINES else 'Aucun détail de journalisation.'}\n\n"
-            f"===== STATUS =====\n"
-            f"{status}\n",
-        )
+            email(
+                f"[BACKUP] {result} - {args.mode.upper()}{pitr_subject_suffix(args.mode)}",
+                f"Mode: {args.mode}\n"
+                f"Résultat: {result}\n"
+                f"Serveur: {HOST}\n"
+                f"Date: {now_iso()}\n\n"
+                f"===== DÉTAILS DE CETTE EXÉCUTION =====\n"
+                f"{chr(10).join(RUN_LOG_LINES) if RUN_LOG_LINES else 'Aucun détail de journalisation.'}\n\n"
+                f"===== STATUS =====\n"
+                f"{status}\n",
+            )
         return 0 if result in ("SUCCESS", "SKIPPED") else 1
 
     except Exception as e:
